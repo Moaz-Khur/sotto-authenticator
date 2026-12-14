@@ -9,13 +9,6 @@ and the bridge smoke function.
 
 ## Reproduce the boundary check
 
-```sh
-./scripts/generate-bindings.sh
-./scripts/build-rust-ios.sh
-./scripts/build-rust-android.sh
-./scripts/check-portable-vault-release.sh
-```
-
 To reproduce CI's custom target path, set `CARGO_TARGET_DIR` to an absolute
 path with spaces before running these commands. Keep the same value for both
 mobile builds and the boundary check, which reads the Cargo build inputs from
@@ -23,6 +16,13 @@ that directory.
 
 ```sh
 export CARGO_TARGET_DIR="$(mktemp -d)/sotto mobile cargo target"
+```
+
+```sh
+./scripts/generate-bindings.sh
+./scripts/build-rust-ios.sh
+./scripts/build-rust-android.sh
+./scripts/check-portable-vault-release.sh
 ```
 
 The check reads Cargo's recorded source inputs and normal dependency graph for
