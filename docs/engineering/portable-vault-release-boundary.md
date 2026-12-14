@@ -16,6 +16,15 @@ and the bridge smoke function.
 ./scripts/check-portable-vault-release.sh
 ```
 
+To reproduce CI's custom target path, set `CARGO_TARGET_DIR` to an absolute
+path with spaces before running these commands. Keep the same value for both
+mobile builds and the boundary check, which reads the Cargo build inputs from
+that directory.
+
+```sh
+export CARGO_TARGET_DIR="$(mktemp -d)/sotto mobile cargo target"
+```
+
 The check reads Cargo's recorded source inputs and normal dependency graph for
 each mobile target. The bridge's direct `tempfile` dependency is test-only.
 UniFFI also depends on `tempfile` transitively. The check also rejects
