@@ -1,11 +1,26 @@
 import assert from 'node:assert/strict';
 import { createPublicKey, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const hpkeFixture = new URL('./fixtures/hpke-x25519-chacha20.json', import.meta.url);
 const signatureFixture = new URL('./fixtures/hpke-base-sender-signature.json', import.meta.url);
-const { base, auth } = JSON.parse(readFileSync(hpkeFixture, 'utf8'));
-const { publicKey, signature } = JSON.parse(readFileSync(signatureFixture, 'utf8'));
+
+// Name the fixture when its JSON is malformed: the parser's position alone doesn't say which file.
+function readJson(url) {
+  const text = readFileSync(url, 'utf8');
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    const file = relative(repoRoot, fileURLToPath(url)).replaceAll('\\', '/');
+    throw new SyntaxError(`${file}: ${error.message}`, { cause: error });
+  }
+}
+
+const { base, auth } = readJson(hpkeFixture);
+const { publicKey, signature } = readJson(signatureFixture);
 
 function hex(value, pattern) {
   assert.match(value, pattern);
