@@ -35,6 +35,8 @@ jobs:
         run: |
           node -p '"Node.js " + process.version + " / OpenSSL " + process.versions.openssl'
           node --test "scripts/check-*.mjs"
+      - name: Run the Python script tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
   android-unit-tests:
     name: Android JVM unit tests

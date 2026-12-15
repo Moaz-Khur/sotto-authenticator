@@ -39,10 +39,18 @@ def run_phase(test_run, destination, test):
         ],
         cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
+    # Repeated copies of one marker count once.
     observations = set(PROCESS_MARKER.findall(result.stdout))
-    if result.returncode or len(observations) != 1:
+    if result.returncode:
         print(result.stdout)
-        raise SystemExit(f"{test} did not pass with one observed app process.")
+        raise SystemExit(f"{test} failed: xcodebuild exited with status {result.returncode}.")
+    if not observations:
+        print(result.stdout)
+        raise SystemExit(f"{test}: xcodebuild succeeded but printed no app process marker.")
+    if len(observations) > 1:
+        print(result.stdout)
+        seen = ", ".join(f"{name}() pid={pid}" for name, pid in sorted(observations))
+        raise SystemExit(f"{test}: expected one app process but observed {len(observations)}: {seen}.")
     observed_test, pid = observations.pop()
     if observed_test != test:
         raise SystemExit(f"Expected {test} but ran {observed_test}.")
